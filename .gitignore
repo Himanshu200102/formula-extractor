@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+*.out
+
+# Cache
+.cache/
+.pytest_cache/
+*.cache
+diskcache/
+
+# Data & Outputs (keep structure, ignore contents)
+data/*.pdf
+outputs/*.xlsx
+outputs/*.csv
+
+# Models (large files)
+*.gguf
+*.bin
+data/models/*.gguf
+data/models/*.bin
+models/*.gguf
+models/*.bin
+
+# Environment variables
+.env
+.env.local
+
+# GCP credentials
+*.json
+!requirements.txt
+gcp-key*.json
+service-account*.json
+
+# Test outputs
+test_output*.log
+*_results.log
+*_test.log
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+

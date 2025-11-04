@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Formula Extractor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .upload-section {
+            text-align: center;
+        }
+        
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 60px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+        }
+        
+        .upload-box.dragover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #c7d2fe;
+        }
+        
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .formula-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .formula-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .formula-card.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .formula-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .formula-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #6b7280;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .confidence-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .confidence-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .confidence-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .formula-snippet {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .details-section {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .details-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .variable-list, .operation-list {
+            list-style: none;
+        }
+        
+        .variable-item, .operation-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .variable-name, .operation-name {
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .variable-desc, .operation-desc {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .step-list {
+            list-style: none;
+        }
+        
+        .step-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+        
+        .final-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .final-result-value {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Financial Formula Extractor</h1>
+            <p>Extract and analyze financial formulas from loan documents using AI</p>
+        </div>
+        
+        <!-- Upload Section -->
+        <div id="uploadSection" class="card">
+            <div class="upload-section">
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drop your PDF here or click to upload</h3>
+                    <p style="margin-top: 10px; color: #6b7280;">Supported: PDF files</p>
+                    <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                </div>
+                <div id="uploadStatus" class="hidden loading">
+                    <div class="spinner"></div>
+                    <p>Processing document...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Formulas Section -->
+        <div id="formulasSection" class="card hidden">
+            <h2>📋 Discovered Formulas</h2>
+            <p style="color: #6b7280; margin: 10px 0;">Select a formula to extract and analyze</p>
+            <div id="formulasGrid" class="formulas-grid"></div>
+        </div>
+        
+        <!-- Details Section -->
+        <div id="detailsSection" class="card hidden">
+            <h2>🔍 Formula Details</h2>
+            <div id="formulaDetails"></div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="extractFormula()">Extract Full Specification</button>
+                <button class="btn btn-secondary" onclick="downloadTemplate()">Download Template</button>
+            </div>
+        </div>
+        
+        <!-- Resolution Section -->
+        <div id="resolutionSection" class="card hidden">
+            <h2>🧮 Calculate Formula</h2>
+            <div id="inputForm"></div>
+            <button class="btn btn-primary" onclick="resolveFormula()" style="margin-top: 20px;">Calculate Result</button>
+            
+            <div id="resolutionResult" class="hidden"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentDocId = null;
+        let currentFormulaName = null;
+        let formulaSpec = null;
+        
+        const API_BASE = 'http://localhost:8002/api/v1';
+        
+        // File upload handling
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        
+        uploadBox.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+        
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+        
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+        
+        async function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            document.getElementById('uploadBox').classList.add('hidden');
+            document.getElementById('uploadStatus').classList.remove('hidden');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(`${API_BASE}/documents/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentDocId = data.doc_id;
+                    displayFormulas(data.formulas);
+                    document.getElementById('uploadSection').classList.add('hidden');
+                    document.getElementById('formulasSection').classList.remove('hidden');
+                } else {
+                    alert('Upload failed: ' + (data.detail || 'Unknown error'));
+                    resetUpload();
+                }
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+                resetUpload();
+            }
+        }
+        
+        function resetUpload() {
+            document.getElementById('uploadBox').classList.remove('hidden');
+            document.getElementById('uploadStatus').classList.add('hidden');
+            fileInput.value = '';
+        }
+        
+        function displayFormulas(formulas) {
+            const grid = document.getElementById('formulasGrid');
+            grid.innerHTML = '';
+            
+            formulas.forEach(formula => {
+                const card = document.createElement('div');
+                card.className = 'formula-card';
+                
+                const confidenceClass = formula.confidence >= 0.7 ? 'confidence-high' :
+                                      formula.confidence >= 0.4 ? 'confidence-medium' : 'confidence-low';
+                
+                card.innerHTML = `
+                    <div class="formula-name">${formula.formula_name}</div>
+                    <div class="formula-meta">
+                        <span class="confidence-badge ${confidenceClass}">
+                            ${Math.round(formula.confidence * 100)}% confidence
+                        </span>
+                        <span>📄 Pages: ${formula.pages.join(', ')}</span>
+                    </div>
+                    ${formula.category ? `<div style="color: #667eea; font-weight: 600; margin-top: 5px;">Category: ${formula.category}</div>` : ''}
+                    <div class="formula-snippet">${formula.snippet}</div>
+                `;
+                
+                card.onclick = () => selectFormula(formula.formula_name, card);
+                grid.appendChild(card);
+            });
+        }
+        
+        function selectFormula(formulaName, cardElement) {
+            document.querySelectorAll('.formula-card').forEach(c => c.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            currentFormulaName = formulaName;
+            
+            document.getElementById('detailsSection').classList.remove('hidden');
+            document.getElementById('resolutionSection').classList.add('hidden');
+            
+            document.getElementById('formulaDetails').innerHTML = `
+                <p style="color: #6b7280;">Selected: <strong>${formulaName}</strong></p>
+                <p style="margin-top: 10px;">Click "Extract Full Specification" to analyze this formula in detail.</p>
+            `;
+        }
+        
+        async function extractFormula() {
+            if (!currentDocId || !currentFormulaName) return;
+            
+            document.getElementById('formulaDetails').innerHTML = '<div class="loading"><div class="spinner"></div><p>Extracting formula specification...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/formulas/extract`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        doc_id: currentDocId,
+                        formula_name: currentFormulaName
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    formulaSpec = data;
+                    displayFormulaSpec(data);
+                    setupResolutionForm(data);
+                    document.getElementById('resolutionSection').classList.remove('hidden');
+                } else {
+                    document.getElementById('formulaDetails').innerHTML = `<div class="error">Extraction failed: ${data.detail}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('formulaDetails').innerHTML = `<div class="error">Extraction failed: ${error.message}</div>`;
+            }
+        }
+        
+        function displayFormulaSpec(data) {
+            let html = `
+                <div class="details-section">
+                    <div class="details-title">${data.formula_name}</div>
+                    <p style="color: #6b7280; margin-bottom: 15px;">${data.description}</p>
+                    
+                    <h3 style="margin-top: 20px; margin-bottom: 10px;">Variables:</h3>
+                    <ul class="variable-list">
+            `;
+            
+            data.variables.forEach(v => {
+                html += `
+                    <li class="variable-item">
+                        <div class="variable-name">${v.name} ${v.is_input ? '(Input)' : '(Calculated)'}</div>
+                        <div class="variable-desc">${v.description} • Type: ${v.type}${v.unit ? ' • Unit: ' + v.unit : ''}</div>
+                    </li>
+                `;
+            });
+            
+            html += `
+                    </ul>
+                    
+                    <h3 style="margin-top: 20px; margin-bottom: 10px;">Operations:</h3>
+                    <ul class="operation-list">
+            `;
+            
+            data.operations.forEach((op, i) => {
+                html += `
+                    <li class="operation-item">
+                        <div class="operation-name">Step ${i + 1}: ${op.operation_type}</div>
+                        <div class="operation-desc">${op.formula_expression}</div>
+                        <div class="operation-desc" style="margin-top: 5px;">Dependencies: ${op.dependencies.join(', ')}</div>
+                    </li>
+                `;
+            });
+            
+            html += `
+                    </ul>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
+                        <strong>Final Output:</strong> ${data.final_output}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('formulaDetails').innerHTML = html;
+        }
+        
+        function setupResolutionForm(data) {
+            const inputVars = data.variables.filter(v => v.is_input);
+            
+            let html = '<h3 style="margin-bottom: 15px;">Enter Input Values:</h3>';
+            
+            inputVars.forEach(v => {
+                html += `
+                    <div class="input-group">
+                        <label for="input_${v.name}">${v.name} ${v.unit ? '(' + v.unit + ')' : ''}</label>
+                        <input type="number" id="input_${v.name}" placeholder="${v.description}" value="${v.default_value || ''}" step="any">
+                    </div>
+                `;
+            });
+            
+            document.getElementById('inputForm').innerHTML = html;
+        }
+        
+        async function resolveFormula() {
+            if (!currentDocId || !currentFormulaName || !formulaSpec) return;
+            
+            // Collect input values
+            const inputValues = {};
+            const inputVars = formulaSpec.variables.filter(v => v.is_input);
+            
+            for (const v of inputVars) {
+                const input = document.getElementById(`input_${v.name}`);
+                const value = parseFloat(input.value);
+                if (isNaN(value)) {
+                    alert(`Please enter a valid number for ${v.name}`);
+                    return;
+                }
+                inputValues[v.name] = value;
+            }
+            
+            document.getElementById('resolutionResult').innerHTML = '<div class="loading"><div class="spinner"></div><p>Calculating...</p></div>';
+            document.getElementById('resolutionResult').classList.remove('hidden');
+            
+            try {
+                const response = await fetch(`${API_BASE}/formulas/resolve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        doc_id: currentDocId,
+                        formula_name: currentFormulaName,
+                        input_values: inputValues
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResolutionResult(data);
+                } else {
+                    document.getElementById('resolutionResult').innerHTML = `<div class="error">Calculation failed: ${data.errors.join(', ')}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('resolutionResult').innerHTML = `<div class="error">Calculation failed: ${error.message}</div>`;
+            }
+        }
+        
+        function displayResolutionResult(data) {
+            let html = `
+                <div class="details-section" style="margin-top: 20px;">
+                    <h3>Calculation Steps:</h3>
+                    <ul class="step-list" style="margin-top: 15px;">
+            `;
+            
+            data.resolution_steps.forEach(step => {
+                html += `
+                    <li class="step-item">
+                        <span class="step-number">${step.step_number}</span>
+                        <strong>${step.formula_expression}</strong>
+                        <div style="margin-top: 5px; color: #6b7280; font-size: 0.9em;">${step.explanation}</div>
+                    </li>
+                `;
+            });
+            
+            html += `
+                    </ul>
+                </div>
+                
+                <div class="final-result">
+                    <div style="font-size: 1.2em; opacity: 0.9;">Final Result</div>
+                    <div style="font-size: 1.5em; font-weight: 700; margin: 5px 0;">${data.final_output_variable}</div>
+                    <div class="final-result-value">${typeof data.final_output_value === 'number' ? data.final_output_value.toFixed(4) : data.final_output_value}</div>
+                    <div style="opacity: 0.9;">Calculated in ${data.resolution_time.toFixed(2)}s</div>
+                </div>
+            `;
+            
+            document.getElementById('resolutionResult').innerHTML = html;
+        }
+        
+        function downloadTemplate() {
+            if (!currentDocId || !currentFormulaName) return;
+            
+            const url = `${API_BASE}/formulas/download-template/${encodeURIComponent(currentDocId)}/${encodeURIComponent(currentFormulaName)}?format=xlsx`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
+
+
+
+
